@@ -3,325 +3,305 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jadwal Bimbingan Belajar</title>
+    <title>Jadwal Sekolah - Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Custom Font agar mirip print-out */
-        @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap');
+        body{font-family:'Inter',sans-serif} 
+        /* Style original Anda */
+        .drag-over{background:#e0e7ff!important;border:2px dashed #6366f1!important}
         
-        body { font-family: 'Roboto Condensed', sans-serif; }
-
-        /* Utilitas Teks Vertikal untuk Kolom Lokasi */
-        .vertical-text {
-            writing-mode: vertical-rl;
-            text-orientation: upright;
-            letter-spacing: 0.5em;
-        }
-
-        /* Styling spesifik tabel agar mirip Excel/PDF */
-        table { border-collapse: collapse; width: 100%; }
-        th, td { border: 2px solid #000; } /* Border tebal hitam */
-        
-        /* Sel Header */
-        th { background-color: #fff; padding: 4px; text-transform: uppercase; }
-        
-        /* Sel Jadwal dalam */
-        .schedule-cell {
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        
-        /* Cetak tebal hitam untuk teks utama */
-        .text-black-bold { color: #000; font-weight: 700; }
+        /* Custom scrollbar untuk tabel */
+        ::-webkit-scrollbar { height: 8px; width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body class="bg-gray-200 min-h-screen p-4">
+<body class="bg-slate-50 text-slate-800 p-4 min-h-screen">
 
-    <div class="sticky top-0 z-50 bg-gray-800 text-white p-4 rounded-lg shadow-lg mb-6 flex flex-wrap gap-4 items-center justify-between mx-auto max-w-[1400px]">
-        <div class="flex items-center gap-2">
-            <h1 class="text-xl font-bold">📅 JADWAL INTENSIF</h1>
+<div class="flex justify-between items-center mb-6 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+    <div><h1 class="text-xl font-bold text-slate-900">📅 Dashboard Jadwal</h1></div>
+    <div class="flex gap-2">
+        <button onclick="alert('Fitur Master Data (Demo)')" class="bg-white border text-slate-600 px-3 py-1.5 rounded-lg text-sm font-bold hover:bg-slate-50 transition">🛠️ Master Data</button>
+        <button onclick="document.getElementById('addModal').classList.remove('hidden')" class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-sm font-bold shadow hover:bg-indigo-700 transition">+ Manual</button>
+    </div>
+</div>
+
+<div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-end">
+        <div class="lg:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Cabang</label>
+                <select id="filterBranch" class="w-full text-xs border border-slate-300 rounded p-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <option value="">Semua</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Guru</label>
+                <select id="filterTeacher" class="w-full text-xs border border-slate-300 rounded p-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <option value="">Semua</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Mapel</label>
+                <select id="filterSubject" class="w-full text-xs border border-slate-300 rounded p-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <option value="">Semua</option>
+                </select>
+            </div>
+            <div class="flex gap-1 items-end">
+                <button onclick="resetFilters()" class="border border-red-200 text-red-500 px-3 py-1.5 w-full rounded hover:bg-red-50 text-xs font-bold transition">Reset Filter</button>
+            </div>
         </div>
+
+        <div class="flex gap-2 justify-end items-center">
+            <div id="loadingIndicator" class="text-xs text-indigo-600 font-bold animate-pulse hidden">Memuat Data...</div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto relative">
+    <table class="w-full border-collapse">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+            <tr id="headerRow">
+                <th class="p-3 sticky left-0 bg-slate-50 border-r border-slate-200 z-20 w-32 shadow-[1px_0_3px_rgba(0,0,0,0.05)]">
+                    Kelas / Ruang
+                </th>
+            </tr>
+        </thead>
+        <tbody class="text-xs" id="scheduleBody">
+            </tbody>
+    </table>
+    
+    <div id="emptyState" class="hidden text-center py-12">
+        <p class="text-slate-400 font-medium">Tidak ada jadwal yang sesuai filter.</p>
+    </div>
+</div>
+
+<div id="addModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-50 backdrop-blur-sm transition-opacity">
+    <div class="bg-white p-6 rounded-xl shadow-2xl w-96 transform transition-all scale-100">
+        <h3 class="font-bold text-lg mb-4 text-slate-700">Tambah Jadwal Manual</h3>
+        <form onsubmit="event.preventDefault(); alert('Mode demo: Data tidak disimpan ke server.'); document.getElementById('addModal').classList.add('hidden');" class="space-y-3">
+            <div><label class="text-xs font-bold text-slate-500">Ruang</label><input class="w-full border p-2 rounded text-sm bg-slate-100" value="Otomatis dari JSON" disabled></div>
+            <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-xs font-bold text-slate-500">Mapel</label><input class="w-full border p-2 rounded text-sm" placeholder="MTK" required></div>
+                <div><label class="text-xs font-bold text-slate-500">Guru</label><input class="w-full border p-2 rounded text-sm" placeholder="BS"></div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button class="bg-indigo-600 text-white w-full py-2 rounded font-bold hover:bg-indigo-700 shadow-md">Simpan</button>
+                <button type="button" onclick="document.getElementById('addModal').classList.add('hidden')" class="bg-gray-200 text-gray-700 w-full py-2 rounded font-bold hover:bg-gray-300">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // --- 1. Konfigurasi & State ---
+    let rawData = [];
+    let uniqueDates = [];
+    const colorPalette = ['indigo', 'emerald', 'amber', 'rose', 'cyan', 'violet', 'fuchsia'];
+    
+    // --- 2. Fetch Data ---
+    async function loadData() {
+        const loader = document.getElementById('loadingIndicator');
+        loader.classList.remove('hidden');
         
-        <div class="flex gap-2 text-black flex-wrap">
-            <select id="filterLokasi" class="px-3 py-1 rounded text-sm font-bold uppercase">
-                <option value="">Semua Lokasi</option>
-            </select>
-            <select id="filterGuru" class="px-3 py-1 rounded text-sm font-bold uppercase">
-                <option value="">Semua Guru</option>
-            </select>
-            <select id="filterMapel" class="px-3 py-1 rounded text-sm font-bold uppercase">
-                <option value="">Semua Mapel</option>
-            </select>
-            <button onclick="resetFilters()" class="bg-red-600 text-white px-4 py-1 rounded text-sm font-bold hover:bg-red-700">RESET</button>
-        </div>
-    </div>
-
-    <div id="loadingState" class="text-center py-10 font-bold text-xl">Memuat Data...</div>
-    <div id="errorState" class="hidden text-center py-10 text-red-600 font-bold bg-white border-2 border-red-600 m-4">Gagal memuat data.json</div>
-
-    <div class="overflow-x-auto bg-white shadow-2xl mx-auto max-w-[1400px] border-4 border-black hidden" id="tableContainer">
-        <table class="w-full text-sm text-black">
-            <thead>
-                <tr class="h-12 bg-white">
-                    <th class="w-16 bg-black text-white text-xl">LOKASI</th>
-                    <th class="w-12">R.</th>
-                    <th class="w-12">W.KLS</th>
-                    <th class="w-24">KELAS</th>
-                    <th class="w-32" id="header-Senin">SENIN<br><span class="text-xs font-normal date-label">-</span></th>
-                    <th class="w-32" id="header-Selasa">SELASA<br><span class="text-xs font-normal date-label">-</span></th>
-                    <th class="w-32" id="header-Rabu">RABU<br><span class="text-xs font-normal date-label">-</span></th>
-                    <th class="w-32" id="header-Kamis">KAMIS<br><span class="text-xs font-normal date-label">-</span></th>
-                    <th class="w-32" id="header-Jumat">JUMAT<br><span class="text-xs font-normal date-label">-</span></th>
-                    <th class="w-32" id="header-Sabtu">SABTU<br><span class="text-xs font-normal date-label">-</span></th>
-                    <th class="w-32 text-red-600" id="header-Minggu">MINGGU<br><span class="text-xs font-normal date-label">-</span></th>
-                </tr>
-            </thead>
-            <tbody id="scheduleBody">
-                </tbody>
-        </table>
-    </div>
-
-    <script>
-        let rawData = [];
-        // Urutan hari untuk mapping kolom
-        const daysOrder = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-
-        // --- 1. Load Data ---
-        async function init() {
-            try {
-                const response = await fetch('data.json');
-                if (!response.ok) throw new Error("Gagal fetch");
-                rawData = await response.json();
-                
-                populateFilters();
-                updateHeaderDates();
-                renderTable();
-                
-                document.getElementById('loadingState').classList.add('hidden');
-                document.getElementById('tableContainer').classList.remove('hidden');
-            } catch (e) {
-                console.error(e);
-                document.getElementById('loadingState').classList.add('hidden');
-                document.getElementById('errorState').classList.remove('hidden');
-            }
-        }
-
-        // --- 2. Update Header Tanggal (Otomatis cari tanggal dari data) ---
-        function updateHeaderDates() {
-            daysOrder.forEach(day => {
-                // Cari data pertama yang punya jadwal di hari ini
-                for (const item of rawData) {
-                    const found = item.jadwal.find(j => j.hari === day);
-                    if (found && found.tanggal) {
-                        // Format tanggal: 2026-01-26 -> 26-Jan
-                        const dateObj = new Date(found.tanggal);
-                        const dateStr = dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
-                        
-                        const headerEl = document.getElementById(`header-${day}`);
-                        if(headerEl) {
-                            headerEl.querySelector('.date-label').textContent = dateStr;
-                        }
-                        break; // Ketemu satu cukup
-                    }
-                }
-            });
-        }
-
-        // --- 3. Render Table Utama ---
-        function renderTable() {
-            const tbody = document.getElementById('scheduleBody');
-            tbody.innerHTML = '';
-
-            const fLokasi = document.getElementById('filterLokasi').value;
-            const fGuru = document.getElementById('filterGuru').value;
-            const fMapel = document.getElementById('filterMapel').value;
-
-            // Filter Data Level Kelas
-            // Kita filter dulu array kelasnya, tapi untuk filter Guru/Mapel,
-            // kita harus cek apakah kelas tsb MEMILIKI guru/mapel tsb.
-            const filteredData = rawData.filter(item => {
-                if (fLokasi && item.lokasi !== fLokasi) return false;
-                
-                // Cek isi jadwal jika ada filter guru/mapel
-                if (fGuru || fMapel) {
-                    const hasMatch = item.jadwal.some(j => {
-                        const matchG = fGuru ? j.guru === fGuru : true;
-                        const matchM = fMapel ? j.mapel === fMapel : true;
-                        return matchG && matchM;
-                    });
-                    if (!hasMatch) return false;
-                }
-                return true;
-            });
-
-            if (filteredData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="text-center p-8 font-bold text-gray-500">TIDAK ADA DATA</td></tr>`;
-                return;
-            }
-
-            // Logika Rowspan untuk Lokasi
-            let lastLokasi = null;
-            let lokasiRowSpan = 0;
-            let lokasiStartIndex = -1;
-
-            // Kita render string HTML dulu ke array biar mudah atur rowspan
-            // Tapi karena DOM manipulasi tabel ribet dengan rowspan dinamis, 
-            // kita loop sederhana: Setiap ganti lokasi, kita cetak cell.
+        try {
+            const response = await fetch('data.json');
+            if(!response.ok) throw new Error("Gagal load data.json");
             
-            // grouping data by lokasi visual only works if data is sorted by lokasi.
-            // Asumsi data.json sudah urut atau kita biarkan apa adanya.
+            rawData = await response.json();
             
-            filteredData.forEach((item, index) => {
-                const tr = document.createElement('tr');
-                tr.className = "bg-white hover:bg-yellow-50 transition-colors";
-                tr.style.height = "80px"; // Tinggi minimum baris agar mirip gambar
-
-                // 1. Kolom LOKASI (Logic Rowspan Sederhana)
-                // Agar simpel di JS murni: Kita selalu buat kolom lokasi, tapi
-                // jika sama dengan atasnya, kita set visibility hidden (visual hack)
-                // atau kita set text content kosong.
-                // *Solusi Pro*: Cek previous item.
-                const lokasiName = item.lokasi.split(' ')[0]; // Ambil kata pertama (SAMARINDA)
-                
-                // Selalu render Lokasi, tapi styling vertikal
-                const tdLokasi = document.createElement('td');
-                // Styling text vertikal besar merah
-                tdLokasi.className = "text-center font-black text-2xl text-red-600 align-middle bg-white";
-                // Hack CSS untuk vertikal
-                tdLokasi.innerHTML = `<div class="vertical-text mx-auto h-full py-4 uppercase shadow-inner">${lokasiName.substring(0,10)}</div>`;
-                
-                // Logic Rowspan Manual (Advanced):
-                // Kita hitung dulu di awal loop berapa row yang punya lokasi sama.
-                // Tapi untuk simplifikasi kode agar mudah diedit: 
-                // Kita akan sembunyikan border atas jika lokasi sama dengan row sebelumnya
-                // Dan sembunyikan teks.
-                const prevItem = filteredData[index - 1];
-                if (prevItem && prevItem.lokasi === item.lokasi) {
-                     tdLokasi.innerHTML = ""; // Kosongkan
-                     tdLokasi.style.borderTop = "none"; // Hilangkan garis pemisah
-                } else {
-                    // Ini awal grup baru
-                    tdLokasi.style.borderTop = "4px solid black"; // Garis tebal pemisah antar kota
-                }
-
-                tr.appendChild(tdLokasi);
-
-                // 2. Kolom Metadata (Ruang, W.Kls, Kelas)
-                // Kita hardcode kosong utk Ruang/W.Kls krn tidak ada di JSON sampel, 
-                // kecuali Anda tambah field di JSON.
-                // Ambil Nama Kelas & Kode (misal ITA Lulus 146)
-                const kelasParts = item.kelas.split(' ');
-                const kodeKelas = kelasParts[kelasParts.length - 1]; // 146
-                const namaTipe = kelasParts.slice(0, -1).join(' '); // ITA Lulus
-                
-                // Ruang (dummy/kosong dari json)
-                tr.innerHTML += `<td class="text-center font-bold"></td>`; 
-                // Wali Kelas (dummy/kosong)
-                tr.innerHTML += `<td class="text-center font-bold">JA</td>`; 
-                
-                // Kelas Cell
-                tr.innerHTML += `
-                    <td class="text-center p-1">
-                        <div class="font-bold text-xs uppercase leading-tight">${namaTipe}</div>
-                        <div class="font-black text-2xl text-blue-900">${kodeKelas}</div>
-                    </td>
-                `;
-
-                // 3. Loop Hari (Senin - Minggu)
-                daysOrder.forEach(day => {
-                    const td = document.createElement('td');
-                    td.className = "p-0 align-top h-full"; // P0 agar border rapat
-
-                    // Cari jadwal di hari ini
-                    // Bisa ada lebih dari 1 mapel per hari
-                    const jadwalHariIni = item.jadwal.filter(j => j.hari === day);
-
-                    // Sorting jam
-                    jadwalHariIni.sort((a,b) => a.jam.localeCompare(b.jam));
-
-                    if (jadwalHariIni.length > 0) {
-                        let cellContent = "";
-                        jadwalHariIni.forEach((jadwal, idx) => {
-                            // Style TryOut (Merah full)
-                            const isTO = jadwal.mapel.includes("TRY OUT") || jadwal.mapel.includes("UTBK");
-                            const colorClass = isTO ? "text-red-600" : "text-black";
-                            const borderBottom = idx < jadwalHariIni.length -1 ? "border-b border-gray-400" : "";
-                            
-                            // Durasi dummy (misal 4, 5, 6 jam pelajaran) -> ambil dari JSON jika ada, atau random/static
-                            // Di gambar ada angka kecil di tengah (4, 5, 6). Kita pakai durasi dummy atau jam mapel.
-                            const durasi = "4"; // Default dummy value
-                            
-                            // Layout Sel Mirip Gambar:
-                            // [Jam Kecil Kiri] -- [Mapel Besar Tengah] -- [Guru/Durasi Kanan]
-                            cellContent += `
-                                <div class="p-1 ${borderBottom} flex flex-col justify-between h-full min-h-[40px]">
-                                    <div class="text-[10px] font-bold text-gray-500 leading-none mb-1">
-                                        ${jadwal.jam}
-                                    </div>
-                                    
-                                    <div class="flex justify-between items-end">
-                                        <div class="font-black text-lg leading-none ${colorClass}">
-                                            ${isTO ? 'TO' : jadwal.mapel}
-                                        </div>
-                                        
-                                        <div class="text-right flex flex-col items-end">
-                                             ${!isTO ? `<span class="text-[10px] font-mono mb-[-2px]">${durasi}</span>` : ''}
-                                             <span class="font-bold text-sm bg-gray-100 px-1 rounded border border-gray-300">
-                                                ${jadwal.guru}
-                                             </span>
-                                        </div>
-                                    </div>
-                                    ${isTO ? `<div class="text-[10px] text-center text-red-500 font-bold">UTBK</div>` : ''}
-                                </div>
-                            `;
-                        });
-                        td.innerHTML = cellContent;
-                    } else {
-                        td.innerHTML = `<div class="h-full bg-gray-50"></div>`; // Sel kosong abu tipis
-                    }
-                    
-                    tr.appendChild(td);
-                });
-
-                tbody.appendChild(tr);
+            // Ekstrak Tanggal Unik dari seluruh jadwal
+            const dateSet = new Set();
+            rawData.forEach(item => {
+                item.jadwal.forEach(j => dateSet.add(j.tanggal));
             });
-        }
+            uniqueDates = Array.from(dateSet).sort();
 
-        // --- Helper Filter ---
-        function populateFilters() {
-            const lSet = new Set(), gSet = new Set(), mSet = new Set();
-            rawData.forEach(i => {
-                lSet.add(i.lokasi);
-                i.jadwal.forEach(j => {
-                    if(j.guru !== '-') gSet.add(j.guru);
-                    mSet.add(j.mapel);
-                });
-            });
-
-            const addOpts = (id, set) => {
-                const el = document.getElementById(id);
-                Array.from(set).sort().forEach(val => {
-                    el.innerHTML += `<option value="${val}">${val}</option>`;
-                });
-                el.addEventListener('change', renderTable);
-            };
-
-            addOpts('filterLokasi', lSet);
-            addOpts('filterGuru', gSet);
-            addOpts('filterMapel', mSet);
-        }
-
-        function resetFilters() {
-            document.getElementById('filterLokasi').value = "";
-            document.getElementById('filterGuru').value = "";
-            document.getElementById('filterMapel').value = "";
+            initFilters();
             renderTable();
+        } catch (e) {
+            console.error(e);
+            alert("Gagal memuat data.json. Pastikan file ada dan dijalankan di local server.");
+        } finally {
+            loader.classList.add('hidden');
+        }
+    }
+
+    // --- 3. Helper Functions ---
+    
+    // Format Tanggal: 2026-01-26 -> Senin 26/01
+    function formatDateHeader(dateStr) {
+        const date = new Date(dateStr);
+        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const dayName = days[date.getDay()];
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        return `${dayName} ${day}/${month}`;
+    }
+
+    // Generate warna konsisten berdasarkan kode guru
+    function getTeacherColor(code) {
+        if(!code || code === '-') return 'gray';
+        let hash = 0;
+        for (let i = 0; i < code.length; i++) hash = code.charCodeAt(i) + ((hash << 5) - hash);
+        return colorPalette[Math.abs(hash) % colorPalette.length];
+    }
+
+    // --- 4. Filtering Logic ---
+    function initFilters() {
+        const branchSet = new Set();
+        const teacherSet = new Set();
+        const subjectSet = new Set();
+
+        rawData.forEach(item => {
+            branchSet.add(item.lokasi);
+            item.jadwal.forEach(j => {
+                if(j.guru && j.guru !== '-') teacherSet.add(j.guru);
+                if(j.mapel) subjectSet.add(j.mapel);
+            });
+        });
+
+        const populate = (id, set) => {
+            const el = document.getElementById(id);
+            el.innerHTML = '<option value="">Semua</option>';
+            Array.from(set).sort().forEach(val => {
+                el.innerHTML += `<option value="${val}">${val}</option>`;
+            });
+            el.addEventListener('change', renderTable);
+        };
+
+        populate('filterBranch', branchSet);
+        populate('filterTeacher', teacherSet);
+        populate('filterSubject', subjectSet);
+    }
+
+    function resetFilters() {
+        document.getElementById('filterBranch').value = "";
+        document.getElementById('filterTeacher').value = "";
+        document.getElementById('filterSubject').value = "";
+        renderTable();
+    }
+
+    // --- 5. Rendering Core ---
+    function renderTable() {
+        const headerRow = document.getElementById('headerRow');
+        const body = document.getElementById('scheduleBody');
+        const fBranch = document.getElementById('filterBranch').value;
+        const fTeacher = document.getElementById('filterTeacher').value;
+        const fSubject = document.getElementById('filterSubject').value;
+
+        // Reset Header (Keep Col 1)
+        headerRow.innerHTML = `<th class="p-3 sticky left-0 bg-slate-50 border-r border-slate-200 z-20 w-32 shadow-[1px_0_3px_rgba(0,0,0,0.05)] text-left">Kelas / Ruang</th>`;
+        
+        // Render Header Dates
+        uniqueDates.forEach(date => {
+            const isToday = new Date().toISOString().split('T')[0] === date;
+            const bgClass = isToday ? 'bg-indigo-50 text-indigo-700 font-bold' : '';
+            headerRow.innerHTML += `<th class="p-3 border-r border-slate-200 min-w-[140px] text-center ${bgClass}">${formatDateHeader(date)}</th>`;
+        });
+
+        // Filter Data Rows
+        const filteredData = rawData.filter(item => {
+            if (fBranch && item.lokasi !== fBranch) return false;
+            
+            // Advanced Filter: Jika filter guru/mapel aktif, hanya tampilkan kelas yang punya jadwal tsb
+            if (fTeacher || fSubject) {
+                return item.jadwal.some(j => {
+                    const matchT = fTeacher ? j.guru === fTeacher : true;
+                    const matchS = fSubject ? j.mapel === fSubject : true;
+                    return matchT && matchS;
+                });
+            }
+            return true;
+        });
+
+        body.innerHTML = '';
+
+        if (filteredData.length === 0) {
+            document.getElementById('emptyState').classList.remove('hidden');
+            return;
+        } else {
+            document.getElementById('emptyState').classList.add('hidden');
         }
 
-        // Jalankan
-        init();
-    </script>
+        // Render Body Rows
+        filteredData.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.className = "border-b border-slate-100 hover:bg-slate-50 transition-colors";
+
+            // 1. Kolom Sticky Kelas
+            const lokasiShort = item.lokasi.split(' ')[0];
+            tr.innerHTML = `
+                <td class="p-3 font-bold sticky left-0 bg-white border-r border-slate-200 z-10 shadow-[1px_0_3px_rgba(0,0,0,0.05)]">
+                    <div class="text-sm text-slate-800">${item.kelas}</div>
+                    <div class="text-[10px] font-normal text-slate-400 mt-0.5 flex items-center gap-1">
+                        📍 ${lokasiShort}
+                    </div>
+                </td>
+            `;
+
+            // 2. Loop Kolom Tanggal
+            uniqueDates.forEach(date => {
+                const td = document.createElement('td');
+                td.className = "p-2 border-r border-slate-200 align-top h-28 transition-colors";
+                
+                // Cari jadwal di tanggal ini
+                const schedules = item.jadwal.filter(j => j.tanggal === date);
+                
+                // Filter items inside cell (jika filter guru/mapel aktif)
+                const visibleSchedules = schedules.filter(j => {
+                    const matchT = fTeacher ? j.guru === fTeacher : true;
+                    const matchS = fSubject ? j.mapel === fSubject : true;
+                    return matchT && matchS;
+                });
+
+                visibleSchedules.sort((a,b) => a.jam.localeCompare(b.jam));
+
+                visibleSchedules.forEach(sch => {
+                    const isEvent = sch.mapel.includes("TRY OUT") || sch.mapel.includes("UTBK");
+                    const color = getTeacherColor(sch.guru);
+                    
+                    // Styling Card (Sesuai request: tailwind classes)
+                    const bgClass = isEvent ? 'bg-rose-50 border-rose-200' : `bg-${color}-50 border-${color}-200`;
+                    const textClass = isEvent ? 'text-rose-700' : `text-${color}-700`;
+
+                    const card = document.createElement('div');
+                    card.className = `p-2 mb-2 rounded border cursor-pointer shadow-sm group relative hover:-translate-y-0.5 transition-transform ${bgClass}`;
+                    card.draggable = true; // Visual only
+                    
+                    card.innerHTML = `
+                        <div class="absolute -top-2 left-1/2 -translate-x-1/2 bg-white border px-1.5 rounded-full text-[9px] text-slate-500 shadow-sm font-mono whitespace-nowrap">
+                            ${sch.jam}
+                        </div>
+                        
+                        <div class="font-bold text-center mt-1.5 text-sm ${textClass}">
+                            ${sch.mapel}
+                        </div>
+                        
+                        ${!isEvent ? `
+                        <div class="text-[10px] text-center mt-1 pt-1 border-t border-slate-200/50 font-black uppercase text-slate-600">
+                            ${sch.guru}
+                        </div>` : ''}
+
+                        <div class="absolute top-0 right-0 hidden group-hover:flex gap-1 -mt-2 -mr-2 bg-white border rounded shadow p-0.5 z-20">
+                            <button class="w-5 h-5 flex items-center justify-center text-yellow-600 hover:bg-yellow-50 rounded text-[10px]">✏️</button>
+                        </div>
+                    `;
+                    td.appendChild(card);
+                });
+
+                tr.appendChild(td);
+            });
+
+            body.appendChild(tr);
+        });
+    }
+
+    // Start App
+    loadData();
+</script>
+
 </body>
 </html>
