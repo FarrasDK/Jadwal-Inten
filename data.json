@@ -1,0 +1,134 @@
+[
+  {
+    "lokasi": "ARIF (0761-8360172)",
+    "kelas": "306 ITA Lulus",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PBM", "guru": "ZE", "jam": "18:45" },
+      { "tanggal": "2026-01-20", "mapel": "PK", "guru": "OC", "jam": "18:45" },
+      { "tanggal": "2026-01-21", "mapel": "LBI", "guru": "MZ", "jam": "18:45" },
+      { "tanggal": "2026-01-22", "mapel": "PM", "guru": "EV", "jam": "15:45" },
+      { "tanggal": "2026-01-23", "mapel": "PU", "guru": "SS", "jam": "15:45" },
+      { "tanggal": "2026-01-24", "mapel": "PBM", "guru": "RS", "jam": "15:45" },
+      { "tanggal": "2026-01-25", "mapel": "TRY OUT-7", "guru": null, "jam": "08:00" }
+    ]
+  },
+  {
+    "lokasi": "ARIF (0761-8360172)",
+    "kelas": "307 ITA Lulus",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PU", "guru": "SS", "jam": "18:45" },
+      { "tanggal": "2026-01-20", "mapel": "PBM", "guru": "SW", "jam": "18:45" },
+      { "tanggal": "2026-01-21", "mapel": "LBI", "guru": "MM", "jam": "18:45" },
+      { "tanggal": "2026-01-22", "mapel": "LBI", "guru": "MZ", "jam": "15:45" },
+      { "tanggal": "2026-01-23", "mapel": "PK", "guru": "OC", "jam": "15:45" },
+      { "tanggal": "2026-01-24", "mapel": "PM", "guru": "OC", "jam": "16:00" },
+      { "tanggal": "2026-01-25", "mapel": "UTBK", "guru": null, "jam": "08:00" }
+    ]
+  },
+  {
+    "lokasi": "ARIF (0761-8360172)",
+    "kelas": "308 ITA Grade",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "LBI", "guru": "MZ", "jam": "18:45" },
+      { "tanggal": "2026-01-20", "mapel": "LBE", "guru": "IN", "jam": "18:45" },
+      { "tanggal": "2026-01-21", "mapel": "PK", "guru": "OC", "jam": "16:45" },
+      { "tanggal": "2026-01-22", "mapel": "PU", "guru": "SS", "jam": "16:45" },
+      { "tanggal": "2026-01-23", "mapel": "PBM", "guru": "SW", "jam": "16:45" },
+      { "tanggal": "2026-01-24", "mapel": "PM", "guru": "RC", "jam": "12:45" }
+    ]
+  },
+  {
+    "lokasi": "ARIF (0761-8360172)",
+    "kelas": "311 ITA",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PK", "guru": "RC", "jam": "18:45" },
+      { "tanggal": "2026-01-20", "mapel": "PU", "guru": "SS", "jam": "10:45" },
+      { "tanggal": "2026-01-21", "mapel": "LBE", "guru": "DZ", "jam": "16:45" }
+    ]
+  },
+  {
+    "lokasi": "PADANG (0751-8655533)",
+    "kelas": "146 ITA Lulus",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PU", "guru": "JA", "jam": "16:45" },
+      { "tanggal": "2026-01-20", "mapel": "PBM", "guru": "SW", "jam": "16:45" },
+      { "tanggal": "2026-01-21", "mapel": "PBM", "guru": "SW", "jam": "16:45" },
+      { "tanggal": "2026-01-22", "mapel": "LBE", "guru": "OZ", "jam": "16:45" },
+      { "tanggal": "2026-01-23", "mapel": "PK", "guru": "ID", "jam": "16:45" },
+      { "tanggal": "2026-01-24", "mapel": "LBI", "guru": "PM", "jam": "16:45" },
+      { "tanggal": "2026-01-25", "mapel": "TRY OUT-7", "guru": null, "jam": "08:00" }
+    ]
+  },
+  {
+    "lokasi": "PADANG (0751-8655533)",
+    "kelas": "148 ITA Grade",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PK", "guru": "DF", "jam": "18:45" },
+      { "tanggal": "2026-01-20", "mapel": "LBE", "guru": "DZ", "jam": "18:45" },
+      { "tanggal": "2026-01-21", "mapel": "PU", "guru": "JK", "jam": "18:45" },
+      { "tanggal": "2026-01-22", "mapel": "PM", "guru": "PR", "jam": "18:45" },
+      { "tanggal": "2026-01-23", "mapel": "PBM", "guru": "DF", "jam": "18:45" }
+    ]
+  },
+  {
+    "lokasi": "PEKANBARU (0761-51364)",
+    "kelas": "219 ITA Lulus",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PBM", "guru": "RS", "jam": "18:45" },
+      { "tanggal": "2026-01-22", "mapel": "PM", "guru": "EV", "jam": "18:45" },
+      { "tanggal": "2026-01-23", "mapel": "LBE", "guru": "IN", "jam": "18:45" },
+      { "tanggal": "2026-01-19", "mapel": "PK", "guru": "BS", "jam": "16:45" },
+      { "tanggal": "2026-01-22", "mapel": "PU", "guru": "JA", "jam": "16:45" },
+      { "tanggal": "2026-01-23", "mapel": "LBI", "guru": "SN", "jam": "16:45" },
+      { "tanggal": "2026-01-25", "mapel": "TRY OUT-7", "guru": null, "jam": "08:00" }
+    ]
+  },
+  {
+    "lokasi": "PEKANBARU (0761-51364)",
+    "kelas": "220 ITA Grade",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PBM", "guru": "RS", "jam": "16:45" },
+      { "tanggal": "2026-01-22", "mapel": "PM", "guru": "EV", "jam": "16:45" },
+      { "tanggal": "2026-01-23", "mapel": "LBE", "guru": "IN", "jam": "16:45" },
+      { "tanggal": "2026-01-25", "mapel": "UTBK", "guru": null, "jam": "08:00" }
+    ]
+  },
+  {
+    "lokasi": "PEKANBARU (0761-51364)",
+    "kelas": "221",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PU", "guru": "JK", "jam": "18:45" },
+      { "tanggal": "2026-01-22", "mapel": "PK", "guru": "BS", "jam": "18:45" },
+      { "tanggal": "2026-01-23", "mapel": "PM", "guru": "BS", "jam": "18:45" },
+      { "tanggal": "2026-01-19", "mapel": "PBM", "guru": "RS", "jam": "16:45" },
+      { "tanggal": "2026-01-22", "mapel": "LBE", "guru": "IN", "jam": "16:45" },
+      { "tanggal": "2026-01-23", "mapel": "LBI", "guru": "HA", "jam": "16:45" }
+    ]
+  },
+  {
+    "lokasi": "UTOMO (0761-8366318)",
+    "kelas": "401 ITA Lulus",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PBM", "guru": "ZE", "jam": "18:45" },
+      { "tanggal": "2026-01-19", "mapel": "PU", "guru": "RR", "jam": "18:45" },
+      { "tanggal": "2026-01-22", "mapel": "PM", "guru": "RQ", "jam": "18:45" },
+      { "tanggal": "2026-01-22", "mapel": "LBI", "guru": "AS", "jam": "18:45" },
+      { "tanggal": "2026-01-23", "mapel": "LBE", "guru": "IN", "jam": "18:45" },
+      { "tanggal": "2026-01-23", "mapel": "PK", "guru": "RO", "jam": "18:45" },
+      { "tanggal": "2026-01-25", "mapel": "TRY OUT-7", "guru": null, "jam": "08:00" }
+    ]
+  },
+  {
+    "lokasi": "UTOMO (0761-8366318)",
+    "kelas": "403 ITA Grade",
+    "jadwal": [
+      { "tanggal": "2026-01-19", "mapel": "PBM", "guru": "DH", "jam": "15:45" },
+      { "tanggal": "2026-01-19", "mapel": "PU", "guru": "RR", "jam": "15:45" },
+      { "tanggal": "2026-01-20", "mapel": "PK", "guru": "RQ", "jam": "18:45" },
+      { "tanggal": "2026-01-20", "mapel": "LBI", "guru": "AS", "jam": "18:45" },
+      { "tanggal": "2026-01-23", "mapel": "LBE", "guru": "DZ", "jam": "18:45" },
+      { "tanggal": "2026-01-23", "mapel": "PM", "guru": "EV", "jam": "18:45" },
+      { "tanggal": "2026-01-25", "mapel": "UTBK", "guru": null, "jam": "08:00" }
+    ]
+  }
+]
