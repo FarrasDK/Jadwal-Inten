@@ -8,13 +8,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
-        /* Scrollbar Halus */
         ::-webkit-scrollbar { height: 8px; width: 8px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        
-        /* Animasi Card */
         .schedule-card { transition: all 0.2s ease; }
         .schedule-card:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); z-index: 10; }
     </style>
@@ -23,17 +20,11 @@
 
     <div class="flex flex-col md:flex-row justify-between items-center mb-6 bg-white p-5 rounded-xl shadow-sm border border-slate-200 gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                📅 Dashboard Jadwal
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">Data dikelompokkan otomatis per kelas</p>
+            <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">📅 Dashboard Jadwal</h1>
+            <p class="text-xs text-slate-500 mt-1">Data dikelompokkan berdasarkan Lokasi & Kelas</p>
         </div>
-        <div class="flex gap-2">
-            <div id="loadingIndicator" class="hidden flex items-center gap-2 text-indigo-600 text-sm font-bold bg-indigo-50 px-3 py-1.5 rounded-lg">
-                <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                Memuat Data...
-            </div>
-            <button onclick="document.getElementById('addModal').classList.remove('hidden')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow transition">+ Tambah Manual</button>
+        <div id="loadingIndicator" class="hidden flex items-center gap-2 text-indigo-600 text-sm font-bold bg-indigo-50 px-3 py-1.5 rounded-lg">
+            <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Memuat...
         </div>
     </div>
 
@@ -41,26 +32,18 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
                 <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Cabang</label>
-                <select id="filterBranch" class="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50">
-                    <option value="">Semua Cabang</option>
-                </select>
+                <select id="filterBranch" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-slate-50"><option value="">Semua Cabang</option></select>
             </div>
             <div>
                 <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Guru</label>
-                <select id="filterTeacher" class="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50">
-                    <option value="">Semua Guru</option>
-                </select>
+                <select id="filterTeacher" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-slate-50"><option value="">Semua Guru</option></select>
             </div>
             <div>
                 <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Mata Pelajaran</label>
-                <select id="filterSubject" class="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50">
-                    <option value="">Semua Mapel</option>
-                </select>
+                <select id="filterSubject" class="w-full text-sm border border-slate-300 rounded-lg p-2 bg-slate-50"><option value="">Semua Mapel</option></select>
             </div>
             <div class="flex items-end">
-                <button onclick="resetFilters()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2 rounded-lg text-sm transition border border-slate-300">
-                    Reset Filter
-                </button>
+                <button onclick="resetFilters()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2 rounded-lg text-sm border border-slate-300">Reset Filter</button>
             </div>
         </div>
     </div>
@@ -70,70 +53,48 @@
             <table class="w-full border-collapse min-w-[1000px]">
                 <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] font-bold tracking-wider">
                     <tr id="headerRow" class="h-12 border-b border-slate-200">
-                        <th class="p-3 sticky left-0 bg-slate-50 border-r border-slate-200 z-20 text-left w-48 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">
-                            Kelas & Lokasi
-                        </th>
-                        </tr>
+                        <th class="p-3 sticky left-0 bg-slate-50 border-r border-slate-200 z-20 text-left w-48 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">Kelas & Lokasi</th>
+                    </tr>
                 </thead>
-                <tbody class="text-sm text-slate-700 divide-y divide-slate-100" id="scheduleBody">
-                    </tbody>
+                <tbody class="text-sm text-slate-700 divide-y divide-slate-100" id="scheduleBody"></tbody>
             </table>
         </div>
-        
         <div id="emptyState" class="hidden flex flex-col items-center justify-center py-16 text-slate-400">
-            <svg class="w-16 h-16 mb-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             <p class="font-medium">Data tidak ditemukan sesuai filter.</p>
         </div>
     </div>
 
-    <div id="addModal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center z-50 backdrop-blur-sm transition-opacity opacity-0 pointer-events-none" style="transition: opacity 0.3s ease;">
-        <div class="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-md transform scale-95 transition-transform" id="modalContent">
-            <div class="flex justify-between items-center mb-5">
-                <h3 class="font-bold text-xl text-slate-800">Tambah Jadwal</h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-red-500 text-2xl leading-none">&times;</button>
-            </div>
-            <form onsubmit="event.preventDefault(); alert('Simulasi: Data tersimpan!'); closeModal();" class="space-y-4">
-                <div>
-                    <label class="text-xs font-bold text-slate-500 mb-1 block">Nama Kelas</label>
-                    <input class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 306 ITA Lulus" required>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="text-xs font-bold text-slate-500 mb-1 block">Mata Pelajaran</label>
-                        <input class="w-full border border-slate-300 p-2.5 rounded-lg text-sm" placeholder="MTK" required>
-                    </div>
-                    <div>
-                        <label class="text-xs font-bold text-slate-500 mb-1 block">Kode Guru</label>
-                        <input class="w-full border border-slate-300 p-2.5 rounded-lg text-sm" placeholder="BS">
-                    </div>
-                </div>
-                <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-indigo-200 transition mt-2">Simpan Data</button>
-            </form>
-        </div>
-    </div>
-
     <script>
-        // --- State Global ---
-        let groupedData = []; // Data yang sudah dikelompokkan per kelas
+        let groupedData = [];
         let uniqueDates = [];
         const colorPalette = ['blue', 'emerald', 'amber', 'rose', 'purple', 'cyan', 'orange'];
 
-        // --- 1. Load & Process Data ---
         async function loadData() {
             const loader = document.getElementById('loadingIndicator');
             loader.classList.remove('hidden');
 
             try {
-                // Fetch Data JSON
                 const response = await fetch('data.json');
                 if (!response.ok) throw new Error("Gagal load data.json");
-                const rawData = await response.json();
-
-                // PROSES PENTING: Grouping Data
-                // Menggabungkan array json yang terpisah berdasarkan 'kelas'
-                groupedData = processAndGroupData(rawData);
                 
-                // Ambil Tanggal Unik untuk Header
+                // 1. Ambil data mentah (Hierarkis: Lokasi -> data_kelas -> jadwal)
+                const rawHierarchicalData = await response.json();
+                
+                // 2. Flatten data menjadi List Kelas (agar cocok dengan logika render tabel)
+                groupedData = [];
+                rawHierarchicalData.forEach(locationObj => {
+                    if (locationObj.data_kelas && Array.isArray(locationObj.data_kelas)) {
+                        locationObj.data_kelas.forEach(classObj => {
+                            groupedData.push({
+                                lokasi: locationObj.lokasi,
+                                kelas: classObj.kelas,
+                                jadwal: classObj.jadwal
+                            });
+                        });
+                    }
+                });
+
+                // 3. Ekstrak Tanggal Unik
                 const dateSet = new Set();
                 groupedData.forEach(cls => {
                     cls.jadwal.forEach(j => dateSet.add(j.tanggal));
@@ -145,39 +106,12 @@
 
             } catch (e) {
                 console.error(e);
-                alert("Error: Pastikan file 'data.json' tersedia dan Anda menjalankan via Local Server / GitHub Pages.");
+                alert("Error: Pastikan file 'data.json' tersedia.");
             } finally {
                 loader.classList.add('hidden');
             }
         }
 
-        // --- 2. Logic Pengelompokan (Grouping) ---
-        function processAndGroupData(raw) {
-            const map = new Map();
-
-            raw.forEach(item => {
-                // Kita gunakan nama kelas sebagai kunci unik
-                const key = item.kelas.trim(); 
-
-                if (!map.has(key)) {
-                    // Jika belum ada, buat entry baru
-                    map.set(key, {
-                        kelas: item.kelas,
-                        lokasi: item.lokasi, // Asumsi lokasi sama untuk kelas yang sama
-                        jadwal: [...item.jadwal] // Copy jadwal
-                    });
-                } else {
-                    // Jika sudah ada, GABUNGKAN jadwalnya (Merge)
-                    const existing = map.get(key);
-                    existing.jadwal.push(...item.jadwal);
-                }
-            });
-
-            // Convert Map kembali ke Array
-            return Array.from(map.values());
-        }
-
-        // --- 3. Rendering Table ---
         function renderTable() {
             const headerRow = document.getElementById('headerRow');
             const body = document.getElementById('scheduleBody');
@@ -185,9 +119,8 @@
             const fTeacher = document.getElementById('filterTeacher').value;
             const fSubject = document.getElementById('filterSubject').value;
 
-            // 1. Render Header
+            // Render Header
             headerRow.innerHTML = `<th class="p-4 sticky left-0 bg-slate-50 border-r border-slate-200 z-20 text-left w-56 shadow-[2px_0_5px_rgba(0,0,0,0.05)] text-slate-600">KELAS / RUANG</th>`;
-            
             const today = new Date().toISOString().split('T')[0];
             uniqueDates.forEach(date => {
                 const isToday = date === today;
@@ -195,38 +128,27 @@
                 headerRow.innerHTML += `<th class="p-3 border-r min-w-[140px] text-center ${headerClass}">${formatDate(date)}</th>`;
             });
 
-            // 2. Filter Data
+            // Filter Data
             const filtered = groupedData.filter(item => {
                 if (fBranch && item.lokasi !== fBranch) return false;
-                
-                // Filter level jadwal (Advanced):
-                // Cek apakah kelas ini memiliki jadwal sesuai filter guru/mapel
                 if (fTeacher || fSubject) {
-                    const hasSchedule = item.jadwal.some(j => {
+                    return item.jadwal.some(j => {
                         const matchT = fTeacher ? j.guru === fTeacher : true;
                         const matchS = fSubject ? j.mapel === fSubject : true;
                         return matchT && matchS;
                     });
-                    return hasSchedule;
                 }
                 return true;
             });
 
-            // 3. Render Body
             body.innerHTML = '';
-            
-            if (filtered.length === 0) {
-                document.getElementById('emptyState').classList.remove('hidden');
-            } else {
-                document.getElementById('emptyState').classList.add('hidden');
-            }
+            document.getElementById('emptyState').classList.toggle('hidden', filtered.length > 0);
 
             filtered.forEach(item => {
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 transition-colors group";
-
-                // Kolom Sticky (Nama Kelas)
-                const lokasiShort = item.lokasi.split(' ')[0];
+                
+                const lokasiShort = item.lokasi; 
                 tr.innerHTML = `
                     <td class="p-4 sticky left-0 bg-white border-r border-slate-100 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.05)] group-hover:bg-slate-50 transition-colors align-top">
                         <div class="flex flex-col h-full justify-center">
@@ -238,13 +160,10 @@
                     </td>
                 `;
 
-                // Loop Tanggal
                 uniqueDates.forEach(date => {
                     const td = document.createElement('td');
-                    // min-h-[120px] agar sel cukup tinggi jika ada banyak mapel
-                    td.className = "p-2 border-r border-slate-100 align-top min-h-[120px] relative"; 
+                    td.className = "p-2 border-r border-slate-100 align-top min-h-[120px]";
                     
-                    // Filter jadwal spesifik tanggal & filter user
                     const daySchedules = item.jadwal.filter(j => j.tanggal === date);
                     const visibleSchedules = daySchedules.filter(j => {
                         const matchT = fTeacher ? j.guru === fTeacher : true;
@@ -252,53 +171,35 @@
                         return matchT && matchS;
                     });
 
-                    // Sort berdasarkan Jam
                     visibleSchedules.sort((a,b) => a.jam.localeCompare(b.jam));
 
-                    // Container untuk Cards (Flex Col agar bertumpuk rapi dalam 1 sel)
                     const container = document.createElement('div');
-                    container.className = "flex flex-col gap-2 h-full"; // GAP-2 membuat jarak antar mapel
+                    container.className = "flex flex-col gap-2 h-full";
 
                     visibleSchedules.forEach(sch => {
                         const isEvent = sch.mapel.includes("TRY OUT") || sch.mapel.includes("UTBK");
                         const color = getTeacherColor(sch.guru);
-                        
-                        // Styling Card
                         const bgClass = isEvent ? 'bg-white border-l-4 border-l-red-500' : `bg-white border-l-4 border-l-${color}-500`;
-                        const borderClass = 'border border-slate-200'; // Border tipis keliling
                         
                         const card = document.createElement('div');
-                        card.className = `schedule-card relative p-2 rounded-r-md ${bgClass} ${borderClass} shadow-sm`;
-                        
+                        card.className = `schedule-card relative p-2 rounded-r-md ${bgClass} border border-slate-200 shadow-sm`;
                         card.innerHTML = `
                             <div class="flex justify-between items-start mb-1">
-                                <span class="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-                                    ${sch.jam}
-                                </span>
-                                ${!isEvent ? `<span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">${sch.guru}</span>` : ''}
+                                <span class="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${sch.jam}</span>
+                                ${!isEvent && sch.guru ? `<span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">${sch.guru}</span>` : ''}
                             </div>
-                            <div class="font-bold text-sm ${isEvent ? 'text-red-600' : 'text-slate-700'} leading-tight">
-                                ${sch.mapel}
-                            </div>
+                            <div class="font-bold text-sm ${isEvent ? 'text-red-600' : 'text-slate-700'} leading-tight">${sch.mapel}</div>
                         `;
                         container.appendChild(card);
                     });
-
-                    if(visibleSchedules.length === 0) {
-                        // Sel kosong visual
-                        // td.innerHTML = `<div class="h-full w-full bg-slate-50/30 rounded border border-transparent border-dashed"></div>`;
-                    } else {
-                        td.appendChild(container);
-                    }
-
+                    
+                    if(visibleSchedules.length > 0) td.appendChild(container);
                     tr.appendChild(td);
                 });
-
                 body.appendChild(tr);
             });
         }
 
-        // --- 4. Utilities ---
         function getTeacherColor(code) {
             if (!code || code === '-') return 'slate';
             let hash = 0;
@@ -317,7 +218,7 @@
             groupedData.forEach(i => {
                 bSet.add(i.lokasi);
                 i.jadwal.forEach(j => {
-                    if (j.guru && j.guru !== '-') tSet.add(j.guru);
+                    if (j.guru) tSet.add(j.guru);
                     if (j.mapel) sSet.add(j.mapel);
                 });
             });
@@ -340,30 +241,7 @@
             renderTable();
         }
 
-        // Modal Helpers
-        function closeModal() {
-            const m = document.getElementById('addModal');
-            m.classList.remove('opacity-100', 'pointer-events-auto');
-            m.classList.add('opacity-0', 'pointer-events-none');
-            setTimeout(() => m.classList.add('hidden'), 300);
-        }
-        
-        document.getElementById('addModal').classList.remove('hidden'); // Init hidden state fix
-
-        // Start
         loadData();
-
-        // Fix modal open animation
-        const openBtn = document.querySelector('button[onclick*="addModal"]');
-        openBtn.onclick = () => {
-            const m = document.getElementById('addModal');
-            m.classList.remove('hidden');
-            // Sedikit delay biar transisi CSS jalan
-            setTimeout(() => {
-                m.classList.remove('opacity-0', 'pointer-events-none');
-                m.classList.add('opacity-100', 'pointer-events-auto');
-            }, 10);
-        };
     </script>
 </body>
 </html>
