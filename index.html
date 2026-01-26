@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Bimbingan Belajar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+    <nav class="bg-blue-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-wide">📅 Portal Jadwal</h1>
+            <a href="#" onclick="resetFilters()" class="text-sm bg-blue-700 hover:bg-blue-800 px-3 py-1 rounded transition">Reset Filter</a>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        
+        <div class="bg-white p-6 rounded-xl shadow-sm mb-8 border border-slate-200">
+            <h2 class="text-lg font-semibold mb-4 text-slate-700">Filter Pencarian</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Lokasi / Cabang</label>
+                    <select id="filterLokasi" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-blue-500 focus:border-blue-500" disabled>
+                        <option value="">Semua Cabang</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Guru Pengajar</label>
+                    <select id="filterGuru" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-blue-500 focus:border-blue-500" disabled>
+                        <option value="">Semua Guru</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Mata Pelajaran</label>
+                    <select id="filterMapel" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-blue-500 focus:border-blue-500" disabled>
+                        <option value="">Semua Mapel</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div id="loadingState" class="text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent mb-2"></div>
+            <p class="text-slate-500">Memuat data jadwal...</p>
+        </div>
+
+        <div id="errorState" class="hidden text-center py-12 bg-red-50 rounded-lg border border-red-200 text-red-600">
+            <p id="errorMessage">Gagal memuat data.</p>
+        </div>
+
+        <div id="scheduleContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+            </div>
+
+        <div id="emptyFilterState" class="hidden text-center py-12">
+            <p class="text-slate-500 text-lg">Tidak ada jadwal yang sesuai dengan filter Anda.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. GLOBAL VARIABLES ---
+        let scheduleData = []; // Data will be loaded here
+        const dataUrl = 'data.json'; // Path to your external JSON file
+
+        // UI Elements
+        const filterLokasiEl = document.getElementById('filterLokasi');
+        const filterGuruEl = document.getElementById('filterGuru');
+        const filterMapelEl = document.getElementById('filterMapel');
+        
+        const container = document.getElementById('scheduleContainer');
+        const loadingState = document.getElementById('loadingState');
+        const errorState = document.getElementById('errorState');
+        const emptyFilterState = document.getElementById('emptyFilterState');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // --- 2. UTILITY FUNCTIONS ---
+        
+        const formatDate = (dateString) => {
+            const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', options);
+        };
+
+        // --- 3. CORE LOGIC ---
+
+        // Function to Load JSON from External File
+        async function loadData() {
+            try {
+                const response = await fetch(dataUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                
+                scheduleData = await response.json();
+                
+                // Success: Initialize App
+                populateDropdowns();
+                renderSchedule();
+                
+                // Toggle UI States
+                loadingState.classList.add('hidden');
+                container.classList.remove('hidden');
+                
+                // Enable Filters
+                filterLokasiEl.disabled = false;
+                filterGuruEl.disabled = false;
+                filterMapelEl.disabled = false;
+
+            } catch (error) {
+                console.error("Gagal load data:", error);
+                loadingState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                errorMessage.textContent = `Gagal memuat file 'data.json'. Pastikan file ada dan Anda menjalankan ini via Server (atau GitHub Pages). Error: ${error.message}`;
+            }
+        }
+
+        function populateDropdowns() {
+            const locations = new Set();
+            const teachers = new Set();
+            const subjects = new Set();
+
+            scheduleData.forEach(item => {
+                if(item.lokasi) locations.add(item.lokasi);
+                if(item.jadwal && Array.isArray(item.jadwal)) {
+                    item.jadwal.forEach(s => {
+                        if(s.guru) teachers.add(s.guru);
+                        if(s.mapel) subjects.add(s.mapel);
+                    });
+                }
+            });
+
+            const addOpts = (set, element) => {
+                const sorted = Array.from(set).sort();
+                sorted.forEach(val => {
+                    const opt = document.createElement('option');
+                    opt.value = val;
+                    opt.textContent = val;
+                    element.appendChild(opt);
+                });
+            };
+
+            addOpts(locations, filterLokasiEl);
+            addOpts(teachers, filterGuruEl);
+            addOpts(subjects, filterMapelEl);
+        }
+
+        function renderSchedule() {
+            container.innerHTML = '';
+            let hasResult = false;
+
+            const selectedLokasi = filterLokasiEl.value;
+            const selectedGuru = filterGuruEl.value;
+            const selectedMapel = filterMapelEl.value;
+
+            scheduleData.forEach(item => {
+                if (selectedLokasi && item.lokasi !== selectedLokasi) return;
+
+                const filteredJadwal = item.jadwal.filter(j => {
+                    const matchGuru = selectedGuru ? j.guru === selectedGuru : true;
+                    const matchMapel = selectedMapel ? j.mapel === selectedMapel : true;
+                    return matchGuru && matchMapel;
+                });
+
+                if (filteredJadwal.length > 0) {
+                    hasResult = true;
+                    filteredJadwal.sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
+
+                    const card = document.createElement('div');
+                    card.className = "bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition duration-200 border border-slate-100 flex flex-col";
+                    
+                    let jadwalListHTML = '';
+                    filteredJadwal.forEach(j => {
+                        const guruBadge = j.guru 
+                            ? `<span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-0.5 rounded ml-2">👨‍🏫 ${j.guru}</span>` 
+                            : `<span class="bg-gray-100 text-gray-500 text-xs px-2 py-0.5 rounded ml-2">−</span>`;
+                        
+                        jadwalListHTML += `
+                            <li class="py-3 flex justify-between items-start border-b border-slate-100 last:border-0">
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-800 flex items-center">
+                                        ${j.mapel} ${guruBadge}
+                                    </div>
+                                    <div class="text-xs text-slate-500 mt-1">
+                                        🗓️ ${formatDate(j.tanggal)}
+                                    </div>
+                                </div>
+                                <div class="text-sm font-mono text-blue-600 bg-blue-50 px-2 py-1 rounded">
+                                    ${j.jam}
+                                </div>
+                            </li>
+                        `;
+                    });
+
+                    card.innerHTML = `
+                        <div class="bg-slate-800 p-4 border-b border-slate-700">
+                            <h3 class="text-white font-bold text-lg">${item.kelas}</h3>
+                            <p class="text-slate-400 text-sm mt-1 flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                ${item.lokasi}
+                            </p>
+                        </div>
+                        <div class="p-4 bg-white flex-grow">
+                            <ul class="space-y-1">
+                                ${jadwalListHTML}
+                            </ul>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+
+            if (!hasResult) {
+                emptyFilterState.classList.remove('hidden');
+            } else {
+                emptyFilterState.classList.add('hidden');
+            }
+        }
+
+        function resetFilters() {
+            filterLokasiEl.value = "";
+            filterGuruEl.value = "";
+            filterMapelEl.value = "";
+            renderSchedule();
+        }
+
+        // Event Listeners
+        filterLokasiEl.addEventListener('change', renderSchedule);
+        filterGuruEl.addEventListener('change', renderSchedule);
+        filterMapelEl.addEventListener('change', renderSchedule);
+
+        // Initialize: Load Data immediately
+        loadData();
+
+    </script>
+</body>
+</html>
