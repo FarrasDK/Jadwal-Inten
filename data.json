@@ -111,7 +111,7 @@
         ]
       },
       {
-        "kelas": "IIA Alumni 155",
+        "kelas": "ITA Alumni 155",
         "jadwal": [
           { "tanggal": "2026-01-26", "mapel": "PM", "guru": "DF", "jam": "09:00" },
           { "tanggal": "2026-01-26", "mapel": "LBI", "guru": "MZ", "jam": "11:00" },
@@ -123,7 +123,7 @@
         ]
       },
       {
-        "kelas": "IIA Alumni 156",
+        "kelas": "ITA Alumni 156",
         "jadwal": [
           { "tanggal": "2026-01-26", "mapel": "LBI", "guru": "MZ", "jam": "09:00" },
           { "tanggal": "2026-01-26", "mapel": "PM", "guru": "DF", "jam": "11:00" },
